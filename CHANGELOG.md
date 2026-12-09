@@ -12,6 +12,7 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 ### Changed
 
 - App Service live logs disconnect 30 minutes after connecting, even while logs are arriving. This keeps a forgotten window from holding the SCM log stream open. Received logs stay on screen, and the header shows `SCM TIMED OUT`.
+- `azlogtail upgrade` now updates Homebrew and Malt installations through their package managers. For Malt, it refreshes `nitaking/tap` first. For aqua, it still prints instructions to update the version in `aqua.yaml` and run `aqua install`.
 
 ## [0.9.0] - 2026-12-03
 

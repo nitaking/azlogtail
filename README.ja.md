@@ -92,7 +92,7 @@ Homebrew と Malt では、`atail` を `azlogtail` の短縮コマンドとし�
 
 登録済みの tap を使う場合は、インストール前に `malt tap --refresh nitaking/tap` を実行してください。Malt は登録時のコミットを使うため、古いコミットには `azlogtail` がない場合があります。
 
-`azlogtail --demo` で動作を試せます。Malt でインストール済みの場合は、tap を更新してからアップグレードします。
+`azlogtail --demo` で動作を試せます。`azlogtail upgrade` が Malt の手順を表示するだけの場合は、次のコマンドで一度更新してください。
 
 ```sh
 malt tap --refresh nitaking/tap
@@ -181,7 +181,9 @@ azlogtail
 
 起動オプションは `azlogtail --help`、インストール済みのバージョンは `azlogtail --version` で確認できます。画面を開いた後は `?` でキー操作一覧を表示できます。
 
-azlogtail は1日に1回、GitHub で新しいリリースがあるかを確認します。新しい版があれば、終了時に、インストール方法に合った更新コマンドを表示します。GitHub Releases からバイナリを入れた場合は、`azlogtail upgrade` で更新できます。最新版をダウンロードし、`checksums.txt` と照合してから入れ替えます。デモモードでは確認しません。確認を止めるには `AZLOGTAIL_NO_UPDATE_CHECK=1` を設定します。旧変数の `ACATAIL_NO_UPDATE_CHECK` も使えます。v0.7.0 以前では旧変数を使ってください。
+Homebrew、Malt、GitHub Releases からインストールした場合は、`azlogtail upgrade` で更新できます。Homebrew と Malt の場合は、各パッケージマネージャーの更新コマンドを実行します。Malt の場合は、先に tap を更新します。GitHub Releases から直接入れたバイナリは、最新版をダウンロードし、`checksums.txt` と照合してから入れ替えます。
+
+azlogtail は1日に1回、GitHub で新しいリリースがあるかを確認します。新しい版があれば、終了時にインストール方法に合った更新コマンドを表示します。デモモードでは確認しません。確認を止めるには `AZLOGTAIL_NO_UPDATE_CHECK=1` を設定します。旧変数の `ACATAIL_NO_UPDATE_CHECK` も使えます。v0.7.0 以前では旧変数を使ってください。
 
 サブスクリプションを選んでから、`Container Apps`、`Container Apps Jobs`、`App Service` のいずれかを選びます。文字を入力して一覧を絞り込み、`↑` / `↓` で移動し、Enter で選びます。
 
@@ -297,7 +299,7 @@ azlogtail は Azure から読み取るだけで、リソースを変更しませ
 
 - **資格情報**：azlogtail はサインイン済みの Azure CLI を呼び出すだけで、独自の資格情報を持ちません。見えるのは、`az login` したアカウントが見られる範囲だけです。
 - **実行する Azure のコマンド**：読み取りのコマンドだけです。`account list`、`account show`、`containerapp list`、`containerapp job list`、`containerapp job show`、`containerapp env show`、`containerapp logs show`、`containerapp job logs show`、`containerapp job execution list`、`monitor log-analytics query` を使います。
-- **通信先**：Azure のほかに通信するのは GitHub だけです。新しいリリースの確認で1日1回と、`azlogtail upgrade` を実行したときに通信します。テレメトリは送りません。
+- **通信先**：azlogtail は Azure のほかに、リリースの確認やバイナリのダウンロードで GitHub に接続します。`azlogtail upgrade` が Homebrew や Malt を起動した場合は、それぞれのパッケージマネージャーが通信します。azlogtail はテレメトリを送りません。
 - **手元に保存するもの**：一覧をすぐ表示するために、リソース名、ID、Log Analytics ワークスペースの ID をユーザーのキャッシュディレクトリに保存します。本人しか読めない権限で保存します。ログの中身は、`w` を押したとき以外はディスクに保存しません。スクリーンショットは、SSH 越しなどでクリップボードを使えないときだけファイルに保存します。
 - **リリース**：リリースのアーカイブには、SHA-256 のチェックサムとビルドの来歴の証明（attestation）が付いています。ダウンロードした物の確かめ方と脆弱性の報告先は [SECURITY.md](SECURITY.md) にあります。
 

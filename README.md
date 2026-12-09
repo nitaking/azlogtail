@@ -92,7 +92,7 @@ Homebrew and Malt also install `atail` as a shortcut for `azlogtail`. The shortc
 
 If you already have the tap, run `malt tap --refresh nitaking/tap` before installing. Malt pins taps to a commit, so an older pin may not include `azlogtail`.
 
-Run `azlogtail --demo` to try it. To upgrade an existing Malt installation, refresh the tap first:
+Run `azlogtail --demo` to try it. If your version of `azlogtail upgrade` only prints instructions for Malt, update it once with:
 
 ```sh
 malt tap --refresh nitaking/tap
@@ -175,7 +175,9 @@ Live job logs require the Azure CLI `containerapp` extension. Saved job logs req
 
 Run `azlogtail --help` for command-line options or `azlogtail --version` to check the installed version. Press `?` inside the app for keyboard shortcuts.
 
-Once a day, azlogtail checks GitHub for a newer release and prints the upgrade command for your installation method when you quit. If you installed a binary from GitHub Releases, `azlogtail upgrade` downloads the latest release, verifies it against `checksums.txt`, and replaces the binary. It doesn't check in demo mode. Set `AZLOGTAIL_NO_UPDATE_CHECK=1` to turn the check off. The old `ACATAIL_NO_UPDATE_CHECK` still works and is required on v0.7.0 and older.
+Run `azlogtail upgrade` to update a Homebrew, Malt, or GitHub Releases installation. For Homebrew and Malt, azlogtail runs the package manager's upgrade command. It refreshes the tap first for Malt. For a binary installed directly from GitHub Releases, azlogtail downloads the latest release, verifies it against `checksums.txt`, and replaces the binary.
+
+Once a day, azlogtail checks GitHub for a newer release and prints the upgrade command for your installation method when you quit. It doesn't check in demo mode. Set `AZLOGTAIL_NO_UPDATE_CHECK=1` to turn the check off. The old `ACATAIL_NO_UPDATE_CHECK` still works and is required on v0.7.0 and older.
 
 Choose a subscription and resource type. Type to filter the list, use the arrow keys to move, and press Enter to select. You can also open a resource directly:
 
@@ -232,7 +234,7 @@ azlogtail reads from Azure; it never changes your resources.
 
 - **Credentials.** azlogtail runs the Azure CLI you are signed in to and has no credentials of its own. It can see only what your `az login` account can see.
 - **Azure commands.** It runs read-only commands: `account list`, `account show`, `containerapp list`, `containerapp job list`, `containerapp job show`, `containerapp env show`, `containerapp logs show`, `containerapp job logs show`, `containerapp job execution list`, and `monitor log-analytics query`.
-- **Network.** Besides Azure, azlogtail contacts only GitHub: once a day to check for a newer release, and when you run `azlogtail upgrade`. There is no telemetry.
+- **Network.** Besides Azure, azlogtail itself contacts GitHub to check for releases and download direct binary updates. When `azlogtail upgrade` runs Homebrew or Malt, the package manager handles its own network requests. There is no telemetry from azlogtail.
 - **Local files.** To show lists quickly, azlogtail caches resource names, IDs, and Log Analytics workspace IDs in your user cache directory, readable only by you. Log contents are not saved to disk unless you press `w`. A screenshot is saved to a file only when the clipboard is unavailable, such as over SSH.
 - **Releases.** Release archives come with SHA-256 checksums and build provenance attestations. See [SECURITY.md](SECURITY.md) to verify a download or report a vulnerability.
 
