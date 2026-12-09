@@ -7,6 +7,11 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 ### Added
 
 - App Service log views label the stream status with `SCM`, such as `SCM LIVE`. The label stays visible while the display is paused, so it is clear the stream is still connected.
+- `--stream-timeout` sets how long an App Service live stream stays open. `--stream-timeout 0` removes the limit.
+
+### Changed
+
+- App Service live logs disconnect 30 minutes after connecting, even while logs are arriving. This keeps a forgotten window from holding the SCM log stream open. Received logs stay on screen, and the header shows `SCM TIMED OUT`.
 
 ## [0.9.0] - 2026-12-03
 

@@ -26,6 +26,36 @@ func sendEvent(ctx context.Context, events chan<- streamEvent, event streamEvent
 	}
 }
 
+// defaultStreamTimeout limits how long an App Service live stream stays open,
+// so a forgotten window does not hold the SCM log stream indefinitely.
+const defaultStreamTimeout = 30 * time.Minute
+
+type streamTimeoutError struct{ after time.Duration }
+
+func (e streamTimeoutError) Error() string {
+	after := e.after.String() // 30m0s reads better as 30m, and 1h0m0s as 1h
+	for _, zero := range []string{"m0s", "h0m"} {
+		if strings.HasSuffix(after, zero) {
+			after = after[:len(after)-2]
+		}
+	}
+	return fmt.Sprintf("Disconnected after %s. Received logs stay here. Open the web app again to reconnect, or start with --stream-timeout 0 to stay connected.", after)
+}
+
+func streamLive(ctx context.Context, az string, o options, events chan<- streamEvent) error {
+	if !o.appService || o.streamTimeout <= 0 {
+		return streamAzure(ctx, az, o.azureArgs(), events)
+	}
+	timeout := streamTimeoutError{after: o.streamTimeout}
+	streamCtx, stop := context.WithTimeoutCause(ctx, o.streamTimeout, timeout)
+	defer stop()
+	err := streamAzure(streamCtx, az, o.azureArgs(), events)
+	if ctx.Err() == nil && errors.Is(context.Cause(streamCtx), timeout) {
+		return timeout
+	}
+	return err
+}
+
 func streamAzure(ctx context.Context, az string, args []string, events chan<- streamEvent) error {
 	if az == demoAzure {
 		return demoAzureStream(ctx, args, events)

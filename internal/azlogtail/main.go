@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	runtimeDebug "runtime/debug"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/pflag"
@@ -50,6 +51,7 @@ type options struct {
 	liveDemo                                               bool // follow one generated app's live logs
 	job                                                    bool
 	appService                                             bool
+	streamTimeout                                          time.Duration // 0 keeps an App Service stream open
 	showVersion                                            bool
 	upgrade                                                bool       // replace this binary with the latest release
 	cache                                                  *diskCache // nil in demo mode
@@ -66,6 +68,7 @@ func parseArgs(args []string, output io.Writer) (options, error) {
 	flags.StringVar(&o.container, "container", "", "Target container")
 	flags.BoolVar(&o.job, "job", false, "Open a Container Apps job's live logs instead of an app's")
 	flags.BoolVar(&o.appService, "app-service", false, "Open an App Service web app's live logs")
+	flags.DurationVar(&o.streamTimeout, "stream-timeout", defaultStreamTimeout, "Disconnect App Service live logs after this long (0 for no limit)")
 	flags.StringVar(&o.historyExecution, "execution", "", "Open the saved logs of this job execution")
 	flags.StringVar(&o.initialQuery, "filter", "", "Show logs containing this text (case-insensitive)")
 	flags.BoolVar(&o.demo, "demo", false, "Browse sample resources and logs without Azure")
@@ -113,9 +116,14 @@ Flags:`)
 		o.upgrade = true
 		return o, nil
 	}
+	if o.streamTimeout < 0 {
+		return o, errors.New("--stream-timeout must be 0 or more")
+	}
 	pickerFlags := 0
-	if flags.Changed("filter") {
-		pickerFlags++
+	for _, name := range []string{"filter", "stream-timeout"} {
+		if flags.Changed(name) {
+			pickerFlags++
+		}
 	}
 	demoFlags := 0
 	for _, name := range []string{"demo", "live-demo"} {
@@ -137,6 +145,9 @@ Flags:`)
 	if o.appService && (o.job || flags.Changed("execution") || flags.Changed("revision") ||
 		flags.Changed("replica") || flags.Changed("container")) {
 		return o, errors.New("--app-service cannot be used with --job, --execution, --revision, --replica or --container")
+	}
+	if !o.appService && flags.Changed("stream-timeout") {
+		return o, errors.New("--stream-timeout applies only to --app-service")
 	}
 	if o.historyExecution != "" {
 		o.job = true
@@ -240,6 +251,9 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	if errors.As(v.streamErr, new(streamTimeoutError)) {
+		return nil
+	}
 	return v.streamErr
 }
 
@@ -261,7 +275,7 @@ func startLogs(ctx context.Context, az string, o options) (*viewer, func()) {
 		if o.historyExecution != "" {
 			err = streamHistory(ctx, az, o, events)
 		} else {
-			err = streamAzure(ctx, az, o.azureArgs(), events)
+			err = streamLive(ctx, az, o, events)
 		}
 		if err != nil {
 			sendEvent(ctx, events, streamEvent{err: err})
