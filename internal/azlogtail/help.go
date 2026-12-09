@@ -10,7 +10,7 @@ const logHelp = `LOGS
 Enter       Inspect the selected event
 /           Search text
 f           Cycle through log levels
-Space       Pause or resume the live view
+Space       Pause or resume display without disconnecting
 End         Return to the latest logs
 j / s / v   Inspect JSON, inspect SQL, or show raw output
 y           Copy the selected log

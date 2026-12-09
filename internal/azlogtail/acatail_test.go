@@ -12,6 +12,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func TestOptions(t *testing.T) {
@@ -145,6 +146,34 @@ func TestViewerFiltersAndPause(t *testing.T) {
 	assertView(" LIVE ", "new error")
 	v.Update(tea.KeyMsg{Type: tea.KeyEsc})
 	assertView("new error", "health check")
+}
+
+func TestAppServiceStreamStatusWhilePaused(t *testing.T) {
+	// Arrange
+	v := newViewer(options{app: "shop", appService: true}, nil)
+	header := func() string {
+		line, _, _ := strings.Cut(v.View(), "\n")
+		return strings.Join(strings.Fields(ansi.Strip(line)), " ")
+	}
+
+	// Act
+	waiting := header()
+	v.Update(streamBatch{events: []streamEvent{{entry: parseLog("request complete")}}})
+	v.Update(tea.KeyMsg{Type: tea.KeySpace, Runes: []rune{' '}})
+	paused := header()
+	v.Update(streamBatch{ended: true})
+	ended := header()
+
+	// Assert
+	if !strings.Contains(waiting, "SCM WAITING") {
+		t.Errorf("expected waiting SCM stream in header: %s", waiting)
+	}
+	if !strings.Contains(paused, "PAUSED") || !strings.Contains(paused, "SCM LIVE") {
+		t.Errorf("expected live SCM stream while display is paused: %s", paused)
+	}
+	if !strings.Contains(ended, "SCM ENDED") || strings.Contains(ended, "SCM LIVE") {
+		t.Errorf("expected ended SCM stream in header: %s", ended)
+	}
 }
 
 func TestInitialFilter(t *testing.T) {

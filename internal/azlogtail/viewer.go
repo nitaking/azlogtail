@@ -307,6 +307,9 @@ func (v *viewer) View() string {
 		filter = filters[v.filter].String() + "+"
 	}
 	header := badge(status)
+	if v.portal.appService && !v.archived {
+		header = dimStyle.Render("SCM") + " " + header
+	}
 	if v.paused {
 		header = badge("PAUSED") + dimStyle.Render(fmt.Sprintf(" +%d received", v.pauseReceived)) + "  " + header
 	}
