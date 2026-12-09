@@ -290,7 +290,10 @@ func (v *viewer) View() string {
 		return v.inspector.view(v.inactive, v.embedded || v.backToList)
 	}
 	status := "LIVE"
+	timedOut := errors.As(v.streamErr, new(streamTimeoutError))
 	switch {
+	case timedOut:
+		status = "TIMED OUT"
 	case v.streamErr != nil:
 		status = "ERROR"
 	case v.archived && v.ended:
@@ -385,8 +388,12 @@ func (v *viewer) View() string {
 		}
 		wrapped := strings.Split(ansi.Wrap(terminalText(message), width, ""), "\n")
 		wrapped = wrapped[:min(len(wrapped), 3, limit-1)]
+		style := errorText
+		if timedOut {
+			style = dimStyle
+		}
 		for _, line := range wrapped {
-			lines = append(lines, errorText.Render(line))
+			lines = append(lines, style.Render(line))
 		}
 		limit -= len(wrapped)
 	}
@@ -404,7 +411,7 @@ func (v *viewer) View() string {
 				} else if v.embedded {
 					empty = "Could not stream logs."
 				}
-			case "ENDED":
+			case "ENDED", "TIMED OUT":
 				empty = "Stream ended without logs."
 			case "HISTORY":
 				empty = fmt.Sprintf("0 saved console logs in the last %d days for this execution.", savedLogDays)

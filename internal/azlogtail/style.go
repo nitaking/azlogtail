@@ -32,7 +32,7 @@ var (
 	badgeBase   = lipgloss.NewStyle().Bold(true).Padding(0, 1)
 	statusBadge = map[string]lipgloss.Color{
 		"LIVE": "35", "HISTORY": "33", "PAUSED": "178",
-		"WAITING": "240", "LOADING": "240", "ENDED": "240", "ERROR": "160",
+		"WAITING": "240", "LOADING": "240", "ENDED": "240", "TIMED OUT": "240", "ERROR": "160",
 	}
 
 	// No red here: a red container name would read as an error (as copilot notes).

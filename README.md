@@ -192,6 +192,12 @@ For App Service, choose `App Service` and select a web app. Enable the logs you 
 
 `az webapp log tail` keeps a connection open to the app's SCM (Kudu) site. The header shows its state with an `SCM` label, such as `SCM LIVE`. Pausing with `Space` only stops the display. The connection stays open, and the label stays `SCM LIVE`.
 
+To keep a forgotten window from holding that connection open, azlogtail disconnects 30 minutes after connecting, even while logs are arriving.
+
+- Logs already received stay on screen, and the header shows `SCM TIMED OUT`.
+- To reconnect, select the web app again in the list, or run the command again.
+- Change the limit with `--stream-timeout 2h`, or remove it with `--stream-timeout 0`.
+
 In a job's execution history, move the cursor to preview that run's saved logs. Press Enter to move to the log pane. From there, use the arrow keys to select a log entry and Enter to open its details.
 
 | Key | Action |
