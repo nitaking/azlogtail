@@ -144,10 +144,8 @@ func detectInstall(exe string, release bool) installMethod {
 
 func (m installMethod) upgradeCommand(name string) string {
 	switch m {
-	case installHomebrew:
-		return "Run: brew upgrade " + name
-	case installMalt:
-		return "Run: malt tap --refresh nitaking/tap && malt upgrade " + name
+	case installHomebrew, installMalt, installManual:
+		return "Run: " + name + " upgrade"
 	case installAqua:
 		pkg := "nitaking/acatail"
 		if name == commandName {
@@ -160,8 +158,6 @@ func (m installMethod) upgradeCommand(name string) string {
 			pkg += "/cmd/azlogtail"
 		}
 		return "Run: go install " + pkg + "@latest"
-	case installManual:
-		return "Run: " + name + " upgrade"
 	default:
 		return "Download: https://github.com/nitaking/azlogtail/releases/latest"
 	}

@@ -118,18 +118,75 @@ func TestMigrateAddsNewCommandWithoutReplacingEitherInstall(t *testing.T) {
 	}
 }
 
-func TestUpgradeLeavesPackageManagerInstallsAlone(t *testing.T) {
+func TestUpgradeRunsPackageManager(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("package manager stubs use a shell script")
+	}
+	cases := []struct {
+		name        string
+		method      installMethod
+		manager     string
+		failRefresh bool
+		wantOutput  string
+	}{
+		{"Homebrew", installHomebrew, "brew", false, "brew upgrade azlogtail\n"},
+		{"Malt", installMalt, "malt", false, "malt tap --refresh nitaking/tap\nmalt upgrade azlogtail\n"},
+		{"Malt refresh failure", installMalt, "malt", true, "malt tap --refresh nitaking/tap\n"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			// Arrange
+			dir := t.TempDir()
+			t.Setenv("PATH", dir)
+			t.Setenv("FAIL_REFRESH", fmt.Sprint(tc.failRefresh))
+			script := `#!/bin/sh
+printf '%s %s\n' "${0##*/}" "$*"
+if [ "$1" = tap ] && [ "$FAIL_REFRESH" = true ]; then
+    exit 1
+fi
+`
+			if err := os.WriteFile(filepath.Join(dir, tc.manager), []byte(script), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			exe := filepath.Join(dir, commandName)
+			if err := os.WriteFile(exe, []byte("old binary"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			var out strings.Builder
+
+			// Act
+			err := upgradeAt(context.Background(), releaseSource{}, "v0.9.0", exe, tc.method, &out)
+
+			// Assert
+			if tc.failRefresh {
+				if err == nil || !strings.Contains(err.Error(), "malt tap --refresh nitaking/tap") {
+					t.Errorf("error = %v, want Malt refresh failure", err)
+				}
+			} else if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+			if out.String() != tc.wantOutput {
+				t.Errorf("output = %q, want %q", out.String(), tc.wantOutput)
+			}
+			if got, err := os.ReadFile(exe); err != nil || string(got) != "old binary" {
+				t.Errorf("binary = %q, err = %v", got, err)
+			}
+		})
+	}
+}
+
+func TestUpgradeSuggestsCommandForUnsupportedInstall(t *testing.T) {
 	// Arrange
 	exe := filepath.Join(t.TempDir(), "acatail")
 	os.WriteFile(exe, []byte("old binary"), 0o755)
 	var out strings.Builder
 
 	// Act
-	err := upgradeAt(context.Background(), releaseSource{}, "v0.4.0", exe, installHomebrew, &out)
+	err := upgradeAt(context.Background(), releaseSource{}, "v0.4.0", exe, installAqua, &out)
 
 	// Assert
 	got, _ := os.ReadFile(exe)
-	if err != nil || string(got) != "old binary" || !strings.Contains(out.String(), "brew upgrade acatail") {
+	if err != nil || string(got) != "old binary" || !strings.Contains(out.String(), "then run: aqua install") {
 		t.Fatalf("binary = %q, output = %q, err = %v", got, out.String(), err)
 	}
 }
