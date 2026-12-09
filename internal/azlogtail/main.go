@@ -91,7 +91,7 @@ Examples:
   azlogtail my-job -g my-group --execution my-job-x1y2z3
                                                 Open a job execution's saved logs
   azlogtail cache reset                         Clear local cache entries
-  azlogtail upgrade                             Upgrade a binary installed from GitHub Releases
+  azlogtail upgrade                             Upgrade a GitHub Releases, Homebrew, or Malt installation
 
 In the interactive view, press ? for keyboard shortcuts.
 Saved job logs require Log Analytics.

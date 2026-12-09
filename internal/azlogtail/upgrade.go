@@ -14,6 +14,7 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -22,9 +23,7 @@ import (
 
 const maxDownload = 64 << 20 // release archives are about 5 MiB
 
-// upgrade replaces a binary installed from GitHub Releases with the latest
-// release. Binaries installed another way are left alone, and the command for
-// that way is printed instead.
+// upgrade updates the binary using its installation method.
 func upgrade(ctx context.Context, src releaseSource, current string, out io.Writer) error {
 	exe, err := os.Executable()
 	if err != nil {
@@ -38,8 +37,18 @@ func upgradeAt(ctx context.Context, src releaseSource, current, exe string, meth
 	if filepath.Base(exe) == legacyName {
 		name = legacyName
 	}
-	if method != installManual {
-		fmt.Fprintf(out, "%s upgrade replaces binaries installed from GitHub Releases only.\n%s\n", name, method.upgradeCommand(name))
+	switch method {
+	case installHomebrew:
+		return runUpgradeCommand(ctx, out, "brew", "upgrade", name)
+	case installMalt:
+		if err := runUpgradeCommand(ctx, out, "malt", "tap", "--refresh", "nitaking/tap"); err != nil {
+			return err
+		}
+		return runUpgradeCommand(ctx, out, "malt", "upgrade", name)
+	case installManual:
+		// Continue with the verified release download below.
+	default:
+		fmt.Fprintf(out, "%s upgrade does not support this installation method.\n%s\n", name, method.upgradeCommand(name))
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
@@ -89,6 +98,17 @@ func upgradeAt(ctx context.Context, src releaseSource, current, exe string, meth
 	fmt.Fprintf(out, "Upgraded %s %s to %s.\n", name, current, latest)
 	if name == legacyName {
 		fmt.Fprintln(out, migrationNotice(method))
+	}
+	return nil
+}
+
+func runUpgradeCommand(ctx context.Context, out io.Writer, command string, args ...string) error {
+	cmd := exec.CommandContext(ctx, command, args...)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = out
+	cmd.Stderr = out
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("%s: %w", strings.Join(cmd.Args, " "), err)
 	}
 	return nil
 }
