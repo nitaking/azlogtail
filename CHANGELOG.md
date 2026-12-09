@@ -4,6 +4,8 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-09
+
 ### Added
 
 - App Service log views label the stream status with `SCM`, such as `SCM LIVE`. The label stays visible while the display is paused, so it is clear the stream is still connected.
@@ -134,7 +136,8 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 - Pretty-printed JSON and SQL views.
 - Prebuilt binaries for macOS and Linux on amd64 and arm64, published from GitHub Actions with `checksums.txt`.
 
-[Unreleased]: https://github.com/nitaking/azlogtail/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/nitaking/azlogtail/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/nitaking/azlogtail/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/nitaking/azlogtail/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/nitaking/azlogtail/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/nitaking/azlogtail/compare/v0.6.0...v0.7.0
