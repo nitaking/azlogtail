@@ -200,7 +200,7 @@ In a job's execution history, move the cursor to preview that run's saved logs. 
 | `F5` | Refresh the execution list without closing the open logs |
 | `c` | Switch containers in a multi-container job's live log pane |
 | `f` / `/` | Cycle log levels or search for text |
-| `Space` / `End` | Pause or resume the view; jump back to the latest logs |
+| `Space` / `End` | Pause or resume the view (the stream stays connected); jump back to the latest logs |
 | `j` / `s` / `v` | View indented JSON, read the log's SQL field, or show the original log text |
 | `z` | Toggle full-width display when the log pane is focused |
 | `b` | Return focus to the execution list from saved logs |
