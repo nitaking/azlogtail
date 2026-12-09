@@ -190,6 +190,8 @@ azlogtail my-job -g my-resource-group --execution my-job-x1y2z3
 
 For App Service, choose `App Service` and select a web app. Enable the logs you want under **Monitoring → App Service logs** in the Azure portal first. azlogtail uses [`az webapp log tail`](https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs#stream-logs), which may not work on some Linux App Service plans. App Service support covers the production slot's live stream.
 
+`az webapp log tail` keeps a connection open to the app's SCM (Kudu) site. The header shows its state with an `SCM` label, such as `SCM LIVE`. Pausing with `Space` only stops the display. The connection stays open, and the label stays `SCM LIVE`.
+
 In a job's execution history, move the cursor to preview that run's saved logs. Press Enter to move to the log pane. From there, use the arrow keys to select a log entry and Enter to open its details.
 
 | Key | Action |

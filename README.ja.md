@@ -212,6 +212,8 @@ Job のライブログには Azure CLI の `containerapp` 拡張機能が必要�
 
 App Service では、運用スロットのライブログを表示します。事前に Azure ポータルの「監視」にある「App Service ログ」で、見たいログを有効にしてください。取得には [`az webapp log tail`](https://learn.microsoft.com/ja-jp/azure/app-service/troubleshoot-diagnostic-logs#stream-logs) を使います。Linux の App Service プランによっては、このコマンドが動かない場合があります。
 
+`az webapp log tail` は、アプリの SCM（Kudu）サイトへの接続を開いたままにします。画面上部には、その接続の状態を `SCM LIVE` のように表示します。`Space` で一時停止しても、止まるのは表示だけです。接続は開いたままで、表示も `SCM LIVE` のままです。
+
 実行履歴では、左でカーソルを合わせた実行のログを右に表示します。Enter または Tab で右に移ると、ログの検索や詳細表示ができます。`z` でログを全幅に広げ、もう一度 `z` を押すと左右の表示に戻ります。`b` で実行一覧にフォーカスを戻せます。
 
 実行一覧にフォーカスがあるときは `F5` で一覧を更新できます。絞り込みと表示中のログを保ったまま、新しい実行を取得します。ログにレプリカが記録されていれば、コンテナ名の横に表示します。

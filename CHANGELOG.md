@@ -4,6 +4,10 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 
 ## [Unreleased]
 
+### Added
+
+- App Service log views label the stream status with `SCM`, such as `SCM LIVE`. The label stays visible while the display is paused, so it is clear the stream is still connected.
+
 ## [0.9.0] - 2026-12-03
 
 ### Added
