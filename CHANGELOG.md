@@ -4,6 +4,10 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- `azlogtail upgrade` now updates Homebrew and Malt installations through their package managers. For Malt, it refreshes `nitaking/tap` first. For aqua, it still prints instructions to update the version in `aqua.yaml` and run `aqua install`.
+
 ## [0.9.0] - 2026-12-03
 
 ### Added
