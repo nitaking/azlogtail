@@ -2,6 +2,7 @@ package azlogtail
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func TestOptions(t *testing.T) {
@@ -145,6 +147,34 @@ func TestViewerFiltersAndPause(t *testing.T) {
 	assertView(" LIVE ", "new error")
 	v.Update(tea.KeyMsg{Type: tea.KeyEsc})
 	assertView("new error", "health check")
+}
+
+func TestAppServiceStreamStatusWhilePaused(t *testing.T) {
+	// Arrange
+	v := newViewer(options{app: "shop", appService: true}, nil)
+	header := func() string {
+		line, _, _ := strings.Cut(v.View(), "\n")
+		return strings.Join(strings.Fields(ansi.Strip(line)), " ")
+	}
+
+	// Act
+	waiting := header()
+	v.Update(streamBatch{events: []streamEvent{{entry: parseLog("request complete")}}})
+	v.Update(tea.KeyMsg{Type: tea.KeySpace, Runes: []rune{' '}})
+	paused := header()
+	v.Update(streamBatch{ended: true})
+	ended := header()
+
+	// Assert
+	if !strings.Contains(waiting, "SCM WAITING") {
+		t.Errorf("expected waiting SCM stream in header: %s", waiting)
+	}
+	if !strings.Contains(paused, "PAUSED") || !strings.Contains(paused, "SCM LIVE") {
+		t.Errorf("expected live SCM stream while display is paused: %s", paused)
+	}
+	if !strings.Contains(ended, "SCM ENDED") || strings.Contains(ended, "SCM LIVE") {
+		t.Errorf("expected ended SCM stream in header: %s", ended)
+	}
 }
 
 func TestInitialFilter(t *testing.T) {
@@ -611,5 +641,54 @@ func TestExecutionTimesShowFinishAndDuration(t *testing.T) {
 	}
 	if savedRow != "2026-12-01 03:00 UTC Saved logs (~2h5m)" {
 		t.Errorf("saved = %q", savedRow)
+	}
+}
+
+func TestStreamTimeoutOption(t *testing.T) {
+	// Arrange
+	app := []string{"shop", "-g", "prod", "--app-service"}
+
+	// Act
+	byDefault, defaultErr := parseArgs(app, io.Discard)
+	unlimited, unlimitedErr := parseArgs(append(app, "--stream-timeout", "0"), io.Discard)
+	_, negativeErr := parseArgs(append(app, "--stream-timeout", "-1m"), io.Discard)
+	_, containerAppErr := parseArgs([]string{"api", "-g", "prod", "--stream-timeout", "5m"}, io.Discard)
+	picker, pickerErr := parseArgs([]string{"--stream-timeout", "0"}, io.Discard)
+
+	// Assert
+	if defaultErr != nil || byDefault.streamTimeout != 30*time.Minute {
+		t.Errorf("default timeout = %v, %v; want 30m", byDefault.streamTimeout, defaultErr)
+	}
+	if unlimitedErr != nil || unlimited.streamTimeout != 0 {
+		t.Errorf("--stream-timeout 0 = %v, %v; want no limit", unlimited.streamTimeout, unlimitedErr)
+	}
+	if negativeErr == nil || containerAppErr == nil {
+		t.Errorf("expected errors for a negative timeout (%v) and a Container App (%v)", negativeErr, containerAppErr)
+	}
+	if pickerErr != nil || picker.app != "" || picker.streamTimeout != 0 {
+		t.Errorf("picker with --stream-timeout 0 = %+v, %v", picker, pickerErr)
+	}
+}
+
+func TestAppServiceStreamTimeout(t *testing.T) {
+	// Arrange
+	demoSlow = false
+	t.Cleanup(func() { demoSlow = true })
+	o := options{app: demoWebApp.name, group: "demo", subscription: demoSubscriptions[0].id,
+		appService: true, streamTimeout: 200 * time.Millisecond}
+	events := make(chan streamEvent, 1000)
+	v := newViewer(o, nil)
+
+	// Act
+	err := streamLive(context.Background(), demoAzure, o, events)
+	v.Update(streamBatch{events: []streamEvent{{err: err}}, ended: true})
+	header, _, _ := strings.Cut(ansi.Strip(v.View()), "\n")
+
+	// Assert
+	if !errors.As(err, new(streamTimeoutError)) || !strings.Contains(err.Error(), "200ms") {
+		t.Fatalf("streamLive error = %v, want a timeout after 200ms", err)
+	}
+	if !strings.Contains(header, "SCM") || !strings.Contains(header, "TIMED OUT") {
+		t.Errorf("expected timed-out SCM stream in header: %s", header)
 	}
 }

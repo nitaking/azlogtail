@@ -192,6 +192,14 @@ azlogtail my-job -g my-resource-group --execution my-job-x1y2z3
 
 For App Service, choose `App Service` and select a web app. Enable the logs you want under **Monitoring → App Service logs** in the Azure portal first. azlogtail uses [`az webapp log tail`](https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs#stream-logs), which may not work on some Linux App Service plans. App Service support covers the production slot's live stream.
 
+`az webapp log tail` keeps a connection open to the app's SCM (Kudu) site. The header shows its state with an `SCM` label, such as `SCM LIVE`. Pausing with `Space` only stops the display. The connection stays open, and the label stays `SCM LIVE`.
+
+To keep a forgotten window from holding that connection open, azlogtail disconnects 30 minutes after connecting, even while logs are arriving.
+
+- Logs already received stay on screen, and the header shows `SCM TIMED OUT`.
+- To reconnect, select the web app again in the list, or run the command again.
+- Change the limit with `--stream-timeout 2h`, or remove it with `--stream-timeout 0`.
+
 In a job's execution history, move the cursor to preview that run's saved logs. Press Enter to move to the log pane. From there, use the arrow keys to select a log entry and Enter to open its details.
 
 | Key | Action |
@@ -202,7 +210,7 @@ In a job's execution history, move the cursor to preview that run's saved logs. 
 | `F5` | Refresh the execution list without closing the open logs |
 | `c` | Switch containers in a multi-container job's live log pane |
 | `f` / `/` | Cycle log levels or search for text |
-| `Space` / `End` | Pause or resume the view; jump back to the latest logs |
+| `Space` / `End` | Pause or resume the view (the stream stays connected); jump back to the latest logs |
 | `j` / `s` / `v` | View indented JSON, read the log's SQL field, or show the original log text |
 | `z` | Toggle full-width display when the log pane is focused |
 | `b` | Return focus to the execution list from saved logs |
