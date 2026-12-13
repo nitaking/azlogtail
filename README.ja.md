@@ -12,7 +12,7 @@ Container Apps の Job が失敗しました。原因を調べるには、ター
 
 `azlogtail` なら、ターミナルから離れずに済みます。Job の実行一覧で失敗した実行にカーソルを合わせると、そのコンソールログがすぐに表示されます。Enter を押し、エラーだけになるまで `f` を押します。KQL を書く必要はありません。
 
-Jobs、Container Apps、App Service の Web アプリのライブログも追えます。Azure のアカウントがなくても試せます。
+Jobs、Container Apps、App Service の Web アプリのライブログも追えます。Azure アカウントがなくても、デモモードで試せます。
 
 ```sh
 brew install nitaking/tap/azlogtail
