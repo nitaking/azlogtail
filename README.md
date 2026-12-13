@@ -8,7 +8,16 @@ English · [日本語](README.ja.md)
 [![Go version](https://img.shields.io/github/go-mod/go-version/nitaking/azlogtail)](go.mod)
 [![Downloads](https://img.shields.io/github/downloads/nitaking/azlogtail/total)](https://github.com/nitaking/azlogtail/releases)
 
-`azlogtail` is a terminal UI (TUI) for logs from Azure Container Apps, Container Apps Jobs, and App Service web apps. Follow live logs, or open a completed job’s logs from its execution history without writing a Log Analytics query.
+A Container Apps Job failed. Finding out why means leaving the terminal: open the portal, find the execution, then dig through Log Analytics.
+
+`azlogtail` keeps you in the terminal. It lists the job's runs, and the failed run's console logs show up as soon as the cursor lands on it. Press Enter, then `f` until only errors are left. No KQL.
+
+It also follows live logs from Container Apps, Jobs, and App Service web apps. Try it without an Azure account:
+
+```sh
+brew install nitaking/tap/azlogtail
+azlogtail --demo
+```
 
 Previously called `acatail`. See [how to switch to `azlogtail`](#migrate-from-acatail).
 
@@ -28,15 +37,15 @@ Azure Functions and Azure API Management are not supported.
 
 ## Features
 
-- **Live logs** for Container Apps, Jobs, and App Service web apps, with pause and jump-to-latest.
-- **Job execution history** with saved-log previews from Log Analytics — no KQL.
-- **Runs missing from Azure's execution list**, found from logs still in Log Analytics (last 30 days).
-- **Filtering** by log level or text.
-- **Long entries** shown as formatted JSON, SQL, or raw text.
-- **Container switching** in multi-container jobs.
-- **Sharing**: copy a log, copy it as a prompt for an AI agent, save the matching logs to a file, or copy a screenshot of the screen.
-- **Azure portal links** for the selected app, job, or subscription.
-- **Demo mode** (`azlogtail --demo`) to try it without Azure.
+- Step through a job's runs and read each one's saved logs as you go.
+- Find runs that Azure's execution list doesn't show, from logs still in Log Analytics (last 30 days).
+- Cut to the errors by log level or text, then read the entry as formatted JSON, the SQL inside it, or raw text.
+- Hand the failure to an AI agent. `p` copies the log and the 50 matching logs before it as a Markdown prompt.
+- Follow live logs from Container Apps, Jobs, and App Service web apps. Pause the view, then jump back to the latest entry.
+- Switch containers in a multi-container job's live logs.
+- Copy a log, save the matching logs to a file, or copy a screenshot of the screen.
+- Open the selected app, job, or subscription in the Azure portal.
+- Try it without Azure in demo mode (`azlogtail --demo`).
 
 ## Comparison
 
@@ -225,11 +234,11 @@ The view distinguishes a query that returned no logs from a query that failed or
 
 azlogtail reads from Azure; it never changes your resources.
 
-- **Credentials.** azlogtail runs the Azure CLI you are signed in to and has no credentials of its own. It can see only what your `az login` account can see.
-- **Azure commands.** It runs read-only commands: `account list`, `account show`, `containerapp list`, `containerapp job list`, `containerapp job show`, `containerapp env show`, `containerapp logs show`, `containerapp job logs show`, `containerapp job execution list`, and `monitor log-analytics query`.
-- **Network.** Besides Azure, azlogtail itself contacts GitHub to check for releases and download direct binary updates. When `azlogtail upgrade` runs Homebrew or Malt, the package manager handles its own network requests. There is no telemetry from azlogtail.
-- **Local files.** To show lists quickly, azlogtail caches resource names, IDs, and Log Analytics workspace IDs in your user cache directory, readable only by you. Log contents are not saved to disk unless you press `w`. A screenshot is saved to a file only when the clipboard is unavailable, such as over SSH.
-- **Releases.** Release archives come with SHA-256 checksums and build provenance attestations. See [SECURITY.md](SECURITY.md) to verify a download or report a vulnerability.
+- azlogtail has no credentials of its own. It runs the Azure CLI you are signed in to, so it sees only what your `az login` account can see.
+- The Azure commands it runs are all read-only: `account list`, `account show`, `containerapp list`, `containerapp job list`, `containerapp job show`, `containerapp env show`, `containerapp logs show`, `containerapp job logs show`, `containerapp job execution list`, `monitor log-analytics query`, `webapp list`, and `webapp log tail`.
+- Besides Azure, azlogtail itself contacts GitHub to check for releases and download direct binary updates. When `azlogtail upgrade` runs Homebrew or Malt, the package manager handles its own network requests. There is no telemetry.
+- To show lists quickly, azlogtail caches resource names, IDs, and Log Analytics workspace IDs in your user cache directory, readable only by you. Log contents stay off disk unless you press `w`. A screenshot is saved to a file only when the clipboard is unavailable, such as over SSH.
+- Release archives come with SHA-256 checksums and build provenance attestations. See [SECURITY.md](SECURITY.md) to verify a download or report a vulnerability.
 
 ## Development
 
