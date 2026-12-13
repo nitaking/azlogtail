@@ -8,7 +8,16 @@
 [![Go version](https://img.shields.io/github/go-mod/go-version/nitaking/azlogtail)](go.mod)
 [![Downloads](https://img.shields.io/github/downloads/nitaking/azlogtail/total)](https://github.com/nitaking/azlogtail/releases)
 
-`azlogtail` は、Azure Container Apps、Container Apps Jobs、App Service の Web アプリのログをターミナルで読むツールです。稼働中のアプリのログを追ったり、終了した Job のログを実行履歴から開いたりできます。履歴からログを開くときは、Log Analytics のクエリを書く必要はありません。
+Container Apps の Job が失敗しました。原因を調べるには、ターミナルを離れる必要があります。Azure portal でその実行を見つけ、Log Analytics でログを探します。
+
+`azlogtail` なら、ターミナルから離れずに済みます。Job の実行一覧で失敗した実行にカーソルを合わせると、そのコンソールログがすぐに表示されます。Enter を押し、エラーだけになるまで `f` を押します。KQL を書く必要はありません。
+
+Container Apps、Jobs、App Service の Web アプリのライブログも追えます。Azure のアカウントがなくても試せます。
+
+```sh
+brew install nitaking/tap/azlogtail
+azlogtail --demo
+```
 
 以前の名前は `acatail` です。インストール済みの方は [acatail からの移行](#acatail-からの移行) を参照してください。
 
@@ -28,13 +37,13 @@ Azure Functions と Azure API Management には対応していません。
 
 ## 主な機能
 
-- Container Apps、Jobs、App Service の Web アプリのライブログを追えます。一時停止や最新行への移動もできます。
-- Job の実行履歴から、保存済みログを KQL なしで開けます。
+- Job の実行一覧を順に移動しながら、各実行の保存済みログを読めます。
 - Azure の実行一覧に出てこない実行も、過去 30 日分のログが Log Analytics に残っていれば見つけられます。
-- ログレベルやキーワードで絞り込めます。
-- 長いログを、整形した JSON、SQL、元のテキストで読めます。
-- 複数コンテナの Job では、コンテナを切り替えられます。
-- ログのコピー、AI エージェント向けプロンプトとしてのコピー、ファイルへの保存、画面のスクリーンショットのコピーができます。
+- ログレベルやキーワードでエラーに絞り込み、そのログを整形した JSON、ログに含まれる SQL、元のテキストで読めます。
+- 失敗したログを AI エージェントに渡せます。`p` を押すと、選択中のログとその前の該当ログ最大50件を Markdown のプロンプトとしてコピーします。
+- Container Apps、Jobs、App Service の Web アプリのライブログを追えます。一時停止や最新行への移動もできます。
+- 複数コンテナの Job では、ライブログの画面でコンテナを切り替えられます。
+- ログのコピー、ファイルへの保存、画面のスクリーンショットのコピーができます。
 - 選んでいるアプリ、Job、サブスクリプションを Azure portal で開けます。
 - `azlogtail --demo` で、Azure なしで試せます。
 
@@ -290,11 +299,11 @@ MacBook などで専用キーがない場合は、`Space` で次のページ、`
 
 azlogtail は Azure から読み取るだけで、リソースを変更しません。
 
-- **資格情報**：azlogtail はサインイン済みの Azure CLI を呼び出すだけで、独自の資格情報を持ちません。見えるのは、`az login` したアカウントが見られる範囲だけです。
-- **実行する Azure のコマンド**：読み取りのコマンドだけです。`account list`、`account show`、`containerapp list`、`containerapp job list`、`containerapp job show`、`containerapp env show`、`containerapp logs show`、`containerapp job logs show`、`containerapp job execution list`、`monitor log-analytics query` を使います。
-- **通信先**：azlogtail は Azure のほかに、リリースの確認やバイナリのダウンロードで GitHub に接続します。`azlogtail upgrade` が Homebrew や Malt を起動した場合は、それぞれのパッケージマネージャーが通信します。azlogtail はテレメトリを送りません。
-- **手元に保存するもの**：一覧をすぐ表示するために、リソース名、ID、Log Analytics ワークスペースの ID をユーザーのキャッシュディレクトリに保存します。本人しか読めない権限で保存します。ログの中身は、`w` を押したとき以外はディスクに保存しません。スクリーンショットは、SSH 越しなどでクリップボードを使えないときだけファイルに保存します。
-- **リリース**：リリースのアーカイブには、SHA-256 のチェックサムとビルドの来歴の証明（attestation）が付いています。ダウンロードした物の確かめ方と脆弱性の報告先は [SECURITY.md](SECURITY.md) にあります。
+- azlogtail はサインイン済みの Azure CLI を呼び出すだけで、独自の資格情報を持ちません。見えるのは、`az login` したアカウントが見られる範囲だけです。
+- 実行する Azure のコマンドは、読み取りのコマンドだけです。`account list`、`account show`、`containerapp list`、`containerapp job list`、`containerapp job show`、`containerapp env show`、`containerapp logs show`、`containerapp job logs show`、`containerapp job execution list`、`monitor log-analytics query`、`webapp list`、`webapp log tail` を使います。
+- azlogtail は Azure のほかに、リリースの確認やバイナリのダウンロードで GitHub に接続します。`azlogtail upgrade` が Homebrew や Malt を起動した場合は、それぞれのパッケージマネージャーが通信します。azlogtail はテレメトリを送りません。
+- 一覧をすぐ表示するために、azlogtail はリソース名、ID、Log Analytics ワークスペースの ID をユーザーのキャッシュディレクトリに保存します。本人しか読めない権限で保存します。ログの中身は、`w` を押したとき以外はディスクに保存しません。スクリーンショットは、SSH 越しなどでクリップボードを使えないときだけファイルに保存します。
+- リリースのアーカイブには、SHA-256 のチェックサムとビルドの来歴の証明（attestation）が付いています。ダウンロードした物の確かめ方と脆弱性の報告先は [SECURITY.md](SECURITY.md) にあります。
 
 ## 開発
 
