@@ -12,7 +12,7 @@ Container Apps の Job が失敗しました。原因を調べるには、ター
 
 `azlogtail` なら、ターミナルから離れずに済みます。Job の実行一覧で失敗した実行にカーソルを合わせると、そのコンソールログがすぐに表示されます。Enter を押し、エラーだけになるまで `f` を押します。KQL を書く必要はありません。
 
-Container Apps、Jobs、App Service の Web アプリのライブログも追えます。Azure のアカウントがなくても試せます。
+Jobs、Container Apps、App Service の Web アプリのライブログも追えます。Azure アカウントがなくても、デモモードで試せます。
 
 ```sh
 brew install nitaking/tap/azlogtail
@@ -29,8 +29,8 @@ azlogtail --demo
 
 | サービス | ライブログ | 保存ログ |
 | --- | --- | --- |
-| Azure Container Apps | 対応 | 未対応 |
 | Azure Container Apps Jobs | 対応 | Job の実行履歴から閲覧できる |
+| Azure Container Apps | 対応 | 未対応 |
 | Azure App Service Web Apps | 運用スロットに対応 | 未対応 |
 
 Azure Functions と Azure API Management には対応していません。
@@ -41,7 +41,7 @@ Azure Functions と Azure API Management には対応していません。
 - Azure の実行一覧に出てこない実行も、過去 30 日分のログが Log Analytics に残っていれば見つけられます。
 - ログレベルやキーワードでエラーに絞り込み、そのログを整形した JSON、ログに含まれる SQL、元のテキストで読めます。
 - 失敗したログを AI エージェントに渡せます。`p` を押すと、選択中のログとその前の該当ログ最大50件を Markdown のプロンプトとしてコピーします。
-- Container Apps、Jobs、App Service の Web アプリのライブログを追えます。一時停止や最新行への移動もできます。
+- Jobs、Container Apps、App Service の Web アプリのライブログを追えます。一時停止や最新行への移動もできます。
 - 複数コンテナの Job では、ライブログの画面でコンテナを切り替えられます。
 - ログのコピー、ファイルへの保存、画面のスクリーンショットのコピーができます。
 - 選んでいるアプリ、Job、サブスクリプションを Azure portal で開けます。
@@ -164,8 +164,8 @@ azlogtail cache reset
 
 `azlogtail --demo` を実行すると、Azure に接続せずに操作を試せます。
 
-- サンプルのショップのサブスクリプション、Container Apps、App Service の Web アプリ、12 個のジョブが表示されます。
-- ライブログの表示、実行履歴の閲覧、保存済みログの JSON や SQL の確認まで、実際と同じ画面で試せます。
+- サンプルのショップのサブスクリプション、12 個のジョブ、Container Apps、App Service の Web アプリが表示されます。
+- 実行履歴の閲覧、保存済みログの JSON や SQL の確認、ライブログの表示まで、実際と同じ画面で試せます。
 
 1 つのアプリのライブログだけを見るときは、`azlogtail --live-demo` を実行します。
 
@@ -214,6 +214,16 @@ azlogtail は1日に1回、GitHub で新しいリリースがあるかを確認�
 
 Job のライブログには Azure CLI の `containerapp` 拡張機能が必要です。実行やレプリカが見つからない場合は、その Job の実行履歴を開きます。
 
+実行履歴では、左でカーソルを合わせた実行のログを右に表示します。Enter または Tab で右に移ると、ログの検索や詳細表示ができます。`z` でログを全幅に広げ、もう一度 `z` を押すと左右の表示に戻ります。`b` で実行一覧にフォーカスを戻せます。
+
+実行一覧にフォーカスがあるときは `F5` で一覧を更新できます。絞り込みと表示中のログを保ったまま、新しい実行を取得します。ログにレプリカが記録されていれば、コンテナ名の横に表示します。
+
+Terraform などで同じ環境に同名の Job を作り直しても、Log Analytics にコンソールログが残っていれば、過去30日分の実行を一覧に表示します。ログから見つけた実行には `Saved logs` と最初のログ時刻を表示します。Azure の実行履歴にもある実行は1行にまとめ、Azure が返す開始時刻と状態を表示します。
+
+コンソールログは実行ごとに最大1,000行です。ログが保存されていない実行や、別のワークスペースに保存されたログは、この一覧からは取得できません。Azure Monitor の診断設定を経由する送信先には未対応です。
+
+履歴のログ画面では、取得結果が0件だった場合、取得に失敗した場合、1,000行の上限に達した場合を区別して表示します。
+
 App Service では、運用スロットのライブログを表示します。事前に Azure ポータルの「監視」にある「App Service ログ」で、見たいログを有効にしてください。取得には [`az webapp log tail`](https://learn.microsoft.com/ja-jp/azure/app-service/troubleshoot-diagnostic-logs#stream-logs) を使います。Linux の App Service プランによっては、このコマンドが動かない場合があります。
 
 `az webapp log tail` は、アプリの SCM（Kudu）サイトへの接続を開いたままにします。画面上部には、その接続の状態を `SCM LIVE` のように表示します。`Space` で一時停止しても、止まるのは表示だけです。接続は開いたままで、表示も `SCM LIVE` のままです。
@@ -225,23 +235,13 @@ App Service では、運用スロットのライブログを表示します。�
 - 時間を変えるときは、`--stream-timeout 2h` のように指定します。
 - 時間制限をなくすときは、`--stream-timeout 0` を指定します。
 
-実行履歴では、左でカーソルを合わせた実行のログを右に表示します。Enter または Tab で右に移ると、ログの検索や詳細表示ができます。`z` でログを全幅に広げ、もう一度 `z` を押すと左右の表示に戻ります。`b` で実行一覧にフォーカスを戻せます。
-
-実行一覧にフォーカスがあるときは `F5` で一覧を更新できます。絞り込みと表示中のログを保ったまま、新しい実行を取得します。ログにレプリカが記録されていれば、コンテナ名の横に表示します。
-
-Terraform などで同じ環境に同名の Job を作り直しても、Log Analytics にコンソールログが残っていれば、過去30日分の実行を一覧に表示します。ログから見つけた実行には `Saved logs` と最初のログ時刻を表示します。Azure の実行履歴にもある実行は1行にまとめ、Azure が返す開始時刻と状態を表示します。
-
-コンソールログは実行ごとに最大1,000行です。ログが保存されていない実行や、別のワークスペースに保存されたログは、この一覧からは取得できません。Azure Monitor の診断設定を経由する送信先には未対応です。
-
-履歴のログ画面では、取得結果が0件だった場合、取得に失敗した場合、1,000行の上限に達した場合を区別して表示します。
-
-アプリ名とリソースグループが分かっていれば、一覧を開かずに直接指定できます。Job は `--job` でライブログを、`--execution` で指定した実行の保存済みログを開きます。
+アプリ名とリソースグループが分かっていれば、一覧を開かずに直接指定できます。Job は `--execution` で指定した実行の保存済みログを、`--job` でライブログを開きます。
 
 ```sh
+azlogtail my-job -g my-resource-group --execution my-job-x1y2z3
+azlogtail my-job -g my-resource-group --job
 azlogtail my-app -g my-resource-group
 azlogtail my-web-app -g my-resource-group --app-service
-azlogtail my-job -g my-resource-group --job
-azlogtail my-job -g my-resource-group --execution my-job-x1y2z3
 ```
 
 探したい言葉が分かっているときは、`--filter` を付けると起動時から絞り込めます。画面を開いた後も `/` で変更し、Esc で解除できます。

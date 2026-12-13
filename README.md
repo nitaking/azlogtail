@@ -12,7 +12,7 @@ A Container Apps Job failed. Finding out why means leaving the terminal: open th
 
 `azlogtail` keeps you in the terminal. It lists the job's runs, and the failed run's console logs show up as soon as the cursor lands on it. Press Enter, then `f` until only errors are left. No KQL.
 
-It also follows live logs from Container Apps, Jobs, and App Service web apps. Try it without an Azure account:
+It also follows live logs from Jobs, Container Apps, and App Service web apps. Try it without an Azure account:
 
 ```sh
 brew install nitaking/tap/azlogtail
@@ -29,8 +29,8 @@ Previously called `acatail`. See [how to switch to `azlogtail`](#migrate-from-ac
 
 | Service | Live logs | Saved logs |
 | --- | --- | --- |
-| Azure Container Apps | Yes | No |
 | Azure Container Apps Jobs | Yes | From the job's execution history |
+| Azure Container Apps | Yes | No |
 | Azure App Service Web Apps | Production slot | No |
 
 Azure Functions and Azure API Management are not supported.
@@ -41,7 +41,7 @@ Azure Functions and Azure API Management are not supported.
 - Find runs that Azure's execution list doesn't show, from logs still in Log Analytics (last 30 days).
 - Cut to the errors by log level or text, then read the entry as formatted JSON, the SQL inside it, or raw text.
 - Hand the failure to an AI agent. `p` copies the log and the 50 matching logs before it as a Markdown prompt.
-- Follow live logs from Container Apps, Jobs, and App Service web apps. Pause the view, then jump back to the latest entry.
+- Follow live logs from Jobs, Container Apps, and App Service web apps. Pause the view, then jump back to the latest entry.
 - Switch containers in a multi-container job's live logs.
 - Copy a log, save the matching logs to a file, or copy a screenshot of the screen.
 - Open the selected app, job, or subscription in the Azure portal.
@@ -162,7 +162,7 @@ The `cache reset` command was added after v0.7.0.
 
 ## Quick start
 
-Run `azlogtail --demo` to try it without Azure. It opens a sample shop's subscriptions, Container Apps, App Service web apps, and a dozen Jobs, so you can follow live logs, browse execution history, and open saved logs with JSON and SQL. Run `azlogtail --live-demo` to go straight to one app's live logs.
+Run `azlogtail --demo` to try it without Azure. It opens a sample shop's subscriptions with a dozen Jobs, plus Container Apps and App Service web apps, so you can browse execution history, open saved logs with JSON and SQL, and follow live logs. Run `azlogtail --live-demo` to go straight to one app's live logs.
 
 To view your own logs, install the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) and sign in:
 
@@ -184,23 +184,13 @@ Once a day, azlogtail checks GitHub for a newer release and prints the upgrade c
 Choose a subscription and resource type. Type to filter the list, use the arrow keys to move, and press Enter to select. You can also open a resource directly:
 
 ```sh
+azlogtail my-job -g my-resource-group --execution my-job-x1y2z3
+azlogtail my-job -g my-resource-group --job
 azlogtail my-app -g my-resource-group --filter 'connection timeout'
 azlogtail my-web-app -g my-resource-group --app-service
-azlogtail my-job -g my-resource-group --job
-azlogtail my-job -g my-resource-group --execution my-job-x1y2z3
 ```
 
-`--job` follows a job's live logs, and `--execution` opens the saved logs of one execution.
-
-For App Service, choose `App Service` and select a web app. Enable the logs you want under **Monitoring → App Service logs** in the Azure portal first. azlogtail uses [`az webapp log tail`](https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs#stream-logs), which may not work on some Linux App Service plans. App Service support covers the production slot's live stream.
-
-`az webapp log tail` keeps a connection open to the app's SCM (Kudu) site. The header shows its state with an `SCM` label, such as `SCM LIVE`. Pausing with `Space` only stops the display. The connection stays open, and the label stays `SCM LIVE`.
-
-To keep a forgotten window from holding that connection open, azlogtail disconnects 30 minutes after connecting, even while logs are arriving.
-
-- Logs already received stay on screen, and the header shows `SCM TIMED OUT`.
-- To reconnect, select the web app again in the list, or run the command again.
-- Change the limit with `--stream-timeout 2h`, or remove it with `--stream-timeout 0`.
+`--execution` opens the saved logs of one execution, and `--job` follows a job's live logs.
 
 In a job's execution history, move the cursor to preview that run's saved logs. Press Enter to move to the log pane. From there, use the arrow keys to select a log entry and Enter to open its details.
 
@@ -229,6 +219,16 @@ In the detail view, use `j`, `s`, or `v` to see the same entry as JSON, SQL, or 
 The history view searches the last 30 days of saved console logs and loads up to 1,000 lines per execution. It can find executions missing from Azure's execution list if their console logs are still in the same Log Analytics workspace. Logs routed through Azure Monitor diagnostic settings are not supported by this history view.
 
 The view distinguishes a query that returned no logs from a query that failed or reached the 1,000-line limit.
+
+For App Service, choose `App Service` and select a web app. Enable the logs you want under **Monitoring → App Service logs** in the Azure portal first. azlogtail uses [`az webapp log tail`](https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs#stream-logs), which may not work on some Linux App Service plans. App Service support covers the production slot's live stream.
+
+`az webapp log tail` keeps a connection open to the app's SCM (Kudu) site. The header shows its state with an `SCM` label, such as `SCM LIVE`. Pausing with `Space` only stops the display. The connection stays open, and the label stays `SCM LIVE`.
+
+To keep a forgotten window from holding that connection open, azlogtail disconnects 30 minutes after connecting, even while logs are arriving.
+
+- Logs already received stay on screen, and the header shows `SCM TIMED OUT`.
+- To reconnect, select the web app again in the list, or run the command again.
+- Change the limit with `--stream-timeout 2h`, or remove it with `--stream-timeout 0`.
 
 ## Security and privacy
 
