@@ -2,6 +2,6 @@
 // Container Apps Jobs, and App Service web apps.
 package main
 
-import "github.com/nitaking/acatail/internal/azlogtail"
+import "github.com/nitaking/azlogtail/internal/azlogtail"
 
 func main() { azlogtail.Main() }

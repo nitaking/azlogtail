@@ -4,6 +4,11 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the Go module path is now `github.com/nitaking/azlogtail`, matching the repository name. Install with `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest`. `go install github.com/nitaking/acatail/...@latest` stays at v0.10.0, and Go installs no longer provide the `acatail` command.
+- **Breaking:** install with aqua from the standard registry as `nitaking/azlogtail` (v4.602.0 or later). The registry in `aqua/registry.yaml` and its `nitaking/acatail` and `nitaking/acatail/azlogtail` packages are removed.
+
 ## [0.10.0] - 2026-12-09
 
 ### Added

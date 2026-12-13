@@ -1,4 +1,4 @@
-module github.com/nitaking/acatail
+module github.com/nitaking/azlogtail
 
 go 1.26.0
 

@@ -90,14 +90,9 @@ jobs:
           bash scripts/check-version.sh acatail "$TAG"
 
   aqua:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ github.token }}
-      AQUA_POLICY_CONFIG: ${{ github.workspace }}/aqua-verify/aqua-policy.yaml
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -108,36 +103,19 @@ jobs:
         run: |
           mkdir aqua-verify
           cd aqua-verify
+          ref=$(gh api repos/aquaproj/aqua-registry/releases/latest --jq .tag_name)
           cat > aqua.yaml <<EOF
           registries:
-            - name: acatail
-              type: github_content
-              repo_owner: nitaking
-              repo_name: acatail
-              ref: $TAG
-              path: aqua/registry.yaml
+            - type: standard
+              ref: $ref
           packages:
-            - name: nitaking/acatail@$TAG
-              registry: acatail
-            - name: nitaking/acatail/azlogtail@$TAG
-              registry: acatail
-          EOF
-          # A policy registry entry with ref set never matches; leave it out.
-          cat > aqua-policy.yaml <<EOF
-          registries:
-            - name: acatail
-              type: github_content
-              repo_owner: nitaking
-              repo_name: acatail
-              path: aqua/registry.yaml
-          packages:
-            - registry: acatail
+            - name: nitaking/azlogtail@$TAG
           EOF
           aqua install
       - working-directory: aqua-verify
         run: |
           bash ../scripts/check-version.sh "aqua exec -- azlogtail" "$TAG"
-          bash ../scripts/check-version.sh "aqua exec -- acatail" "$TAG"
+          bash ../scripts/check-version.sh "aqua exec -- atail" "$TAG"
 
   go-install:
     runs-on: ubuntu-latest
@@ -146,7 +124,5 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: stable
-      - run: go install "github.com/nitaking/acatail@$TAG"
-      - run: go install "github.com/nitaking/acatail/cmd/azlogtail@$TAG"
-      - run: bash scripts/check-version.sh "$(go env GOPATH)/bin/acatail" "$TAG"
+      - run: go install "github.com/nitaking/azlogtail/cmd/azlogtail@$TAG"
       - run: bash scripts/check-version.sh "$(go env GOPATH)/bin/azlogtail" "$TAG"

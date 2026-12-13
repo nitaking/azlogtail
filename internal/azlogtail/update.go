@@ -147,17 +147,9 @@ func (m installMethod) upgradeCommand(name string) string {
 	case installHomebrew, installMalt, installManual:
 		return "Run: " + name + " upgrade"
 	case installAqua:
-		pkg := "nitaking/acatail"
-		if name == commandName {
-			pkg += "/azlogtail"
-		}
-		return "Update " + pkg + " in aqua.yaml, then run: aqua install"
+		return "Update nitaking/azlogtail in aqua.yaml, then run: aqua install"
 	case installGo:
-		pkg := "github.com/nitaking/acatail"
-		if name == commandName {
-			pkg += "/cmd/azlogtail"
-		}
-		return "Run: go install " + pkg + "@latest"
+		return "Run: go install github.com/nitaking/azlogtail/cmd/azlogtail@latest"
 	default:
 		return "Download: https://github.com/nitaking/azlogtail/releases/latest"
 	}
@@ -173,7 +165,7 @@ func migrationNotice(method installMethod) string {
 	case installMalt:
 		return renamed + "Run: malt tap --refresh nitaking/tap && malt install nitaking/tap/azlogtail"
 	case installAqua:
-		return renamed + "Use nitaking/acatail/azlogtail in aqua.yaml and run: aqua install"
+		return renamed + "Use nitaking/azlogtail from the standard registry in aqua.yaml and run: aqua install"
 	case installGo:
 		return renamed + method.upgradeCommand(commandName)
 	default:
