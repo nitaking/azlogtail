@@ -4,7 +4,7 @@
 
 [![Release](https://img.shields.io/github/v/release/nitaking/azlogtail?sort=semver)](https://github.com/nitaking/azlogtail/releases/latest)
 [![CI](https://github.com/nitaking/azlogtail/actions/workflows/ci.yml/badge.svg)](https://github.com/nitaking/azlogtail/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/nitaking/acatail.svg)](https://pkg.go.dev/github.com/nitaking/acatail)
+[![Go Reference](https://pkg.go.dev/badge/github.com/nitaking/azlogtail.svg)](https://pkg.go.dev/github.com/nitaking/azlogtail)
 [![Go version](https://img.shields.io/github/go-mod/go-version/nitaking/azlogtail)](go.mod)
 [![Downloads](https://img.shields.io/github/downloads/nitaking/azlogtail/total)](https://github.com/nitaking/azlogtail/releases)
 
@@ -128,7 +128,7 @@ aqua のポリシー機能を使っている場合は、先にポリシーファ
 
 ### その他の方法
 
-macOS と Linux 向けのビルド済みバイナリは [GitHub Releases](https://github.com/nitaking/azlogtail/releases/latest) から取得できます。Go の開発者は `go install github.com/nitaking/acatail/cmd/azlogtail@v0.10.0` でも導入できます。モジュールは Go 1.26 以降でビルドできます。
+macOS と Linux 向けのビルド済みバイナリは [GitHub Releases](https://github.com/nitaking/azlogtail/releases/latest) から取得できます。Go の開発者は `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest` でも導入できます。モジュールは Go 1.26 以降でビルドできます。
 
 ### acatail からの移行
 
@@ -140,11 +140,11 @@ macOS と Linux 向けのビルド済みバイナリは [GitHub Releases](https:
 | Homebrew | `brew install nitaking/tap/azlogtail` を実行します。 |
 | Malt | tap を更新し、`malt install nitaking/tap/azlogtail` を実行します。 |
 | aqua | 上の例に合わせてレジストリの `ref` とパッケージ名を変更します。そのあと `aqua install` を実行します。 |
-| Go | `go install github.com/nitaking/acatail/cmd/azlogtail@v0.10.0` を実行します。 |
+| Go | `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest` を実行します。 |
 
 切り替え後は、`azlogtail --version` で確認できます。aqua で入れた場合は `aqua exec -- azlogtail --version` を使います。
 
-Go のモジュールパスと aqua のパッケージ名は、互換性のため `nitaking/acatail` を引き続き使います。
+Go のモジュールパスは `github.com/nitaking/azlogtail` です。v0.10.0 までのリリースは `github.com/nitaking/acatail` を使います。aqua のパッケージ名は、互換性のため `nitaking/acatail` を引き続き使います。
 
 ### キャッシュをクリアする
 

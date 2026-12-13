@@ -153,11 +153,7 @@ func (m installMethod) upgradeCommand(name string) string {
 		}
 		return "Update " + pkg + " in aqua.yaml, then run: aqua install"
 	case installGo:
-		pkg := "github.com/nitaking/acatail"
-		if name == commandName {
-			pkg += "/cmd/azlogtail"
-		}
-		return "Run: go install " + pkg + "@latest"
+		return "Run: go install github.com/nitaking/azlogtail/cmd/azlogtail@latest"
 	default:
 		return "Download: https://github.com/nitaking/azlogtail/releases/latest"
 	}

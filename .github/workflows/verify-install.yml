@@ -146,7 +146,5 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: stable
-      - run: go install "github.com/nitaking/acatail@$TAG"
-      - run: go install "github.com/nitaking/acatail/cmd/azlogtail@$TAG"
-      - run: bash scripts/check-version.sh "$(go env GOPATH)/bin/acatail" "$TAG"
+      - run: go install "github.com/nitaking/azlogtail/cmd/azlogtail@$TAG"
       - run: bash scripts/check-version.sh "$(go env GOPATH)/bin/azlogtail" "$TAG"

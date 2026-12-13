@@ -4,7 +4,7 @@ English · [日本語](README.ja.md)
 
 [![Release](https://img.shields.io/github/v/release/nitaking/azlogtail?sort=semver)](https://github.com/nitaking/azlogtail/releases/latest)
 [![CI](https://github.com/nitaking/azlogtail/actions/workflows/ci.yml/badge.svg)](https://github.com/nitaking/azlogtail/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/nitaking/acatail.svg)](https://pkg.go.dev/github.com/nitaking/acatail)
+[![Go Reference](https://pkg.go.dev/badge/github.com/nitaking/azlogtail.svg)](https://pkg.go.dev/github.com/nitaking/azlogtail)
 [![Go version](https://img.shields.io/github/go-mod/go-version/nitaking/azlogtail)](go.mod)
 [![Downloads](https://img.shields.io/github/downloads/nitaking/azlogtail/total)](https://github.com/nitaking/azlogtail/releases)
 
@@ -128,7 +128,7 @@ If you use aqua's policy feature, allow the `acatail` registry in your policy fi
 
 ### Other options
 
-Prebuilt binaries for macOS and Linux are available on [GitHub Releases](https://github.com/nitaking/azlogtail/releases/latest). Go developers can also run `go install github.com/nitaking/acatail/cmd/azlogtail@v0.10.0`; the module builds with Go 1.26 or later.
+Prebuilt binaries for macOS and Linux are available on [GitHub Releases](https://github.com/nitaking/azlogtail/releases/latest). Go developers can also run `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest`; the module builds with Go 1.26 or later.
 
 ### Migrate from `acatail`
 
@@ -140,11 +140,11 @@ Your old command and settings still work. To switch, use the instructions for yo
 | Homebrew | Run `brew install nitaking/tap/azlogtail`. |
 | Malt | Refresh the tap and run `malt install nitaking/tap/azlogtail`. |
 | aqua | Update the registry ref and replace the package in `aqua.yaml` as shown above. Then run `aqua install`. |
-| Go | Run `go install github.com/nitaking/acatail/cmd/azlogtail@v0.10.0`. |
+| Go | Run `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest`. |
 
 Run `azlogtail --version` to check the switch. With aqua, run `aqua exec -- azlogtail --version`.
 
-The Go module path and aqua package names still use `nitaking/acatail` for compatibility. The default cache directory is `~/Library/Caches/azlogtail` on macOS and `${XDG_CACHE_HOME:-~/.cache}/azlogtail` on Linux. Existing entries are read from the old `acatail` directory when needed. v0.7.0 and earlier use `acatail` as the default directory name. To override the location, set `AZLOGTAIL_CACHE_DIR`; the old `ACATAIL_CACHE_DIR` still works.
+The Go module path is `github.com/nitaking/azlogtail`. Releases up to v0.10.0 use `github.com/nitaking/acatail`. The aqua package names still use `nitaking/acatail` for compatibility. The default cache directory is `~/Library/Caches/azlogtail` on macOS and `${XDG_CACHE_HOME:-~/.cache}/azlogtail` on Linux. Existing entries are read from the old `acatail` directory when needed. v0.7.0 and earlier use `acatail` as the default directory name. To override the location, set `AZLOGTAIL_CACHE_DIR`; the old `ACATAIL_CACHE_DIR` still works.
 
 ### Reset the cache
 
