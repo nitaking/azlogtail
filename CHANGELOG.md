@@ -4,10 +4,19 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-13
+
+The app works the same as v0.10.0. This release moves the Go and aqua installs to the `azlogtail` name. Homebrew, Malt, and GitHub Releases installs need no action.
+
 ### Changed
 
-- **Breaking:** the Go module path is now `github.com/nitaking/azlogtail`, matching the repository name. Install with `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest`. `go install github.com/nitaking/acatail/...@latest` stays at v0.10.0, and Go installs no longer provide the `acatail` command.
-- **Breaking:** install with aqua from the standard registry as `nitaking/azlogtail` (v4.602.0 or later). The registry in `aqua/registry.yaml` and its `nitaking/acatail` and `nitaking/acatail/azlogtail` packages are removed.
+- The Go module path is now `github.com/nitaking/azlogtail`, matching the repository name. Go installs no longer provide the `acatail` command.
+- aqua installs come from the standard registry as `nitaking/azlogtail` (v4.602.0 or later). The registry in `aqua/registry.yaml` and its `nitaking/acatail` and `nitaking/acatail/azlogtail` packages are removed.
+
+### Action needed
+
+- If you installed with `go install github.com/nitaking/acatail/...`, that path stays at v0.10.0. To get this and later releases, run `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest`.
+- If your `aqua.yaml` uses the `github_content` registry from this repository, switch to the `nitaking/azlogtail` package from the standard registry, as shown in the README. Tags from v0.10.1 do not contain `aqua/registry.yaml`, so `aqua install` fails if a tool such as Renovate bumps that registry's `ref`. Until you switch, keep the `ref` at `v0.10.0`.
 
 ## [0.10.0] - 2026-12-09
 
@@ -141,7 +150,8 @@ All notable changes to azlogtail (formerly acatail) are listed here. The format 
 - Pretty-printed JSON and SQL views.
 - Prebuilt binaries for macOS and Linux on amd64 and arm64, published from GitHub Actions with `checksums.txt`.
 
-[Unreleased]: https://github.com/nitaking/azlogtail/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/nitaking/azlogtail/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/nitaking/azlogtail/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/nitaking/azlogtail/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/nitaking/azlogtail/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/nitaking/azlogtail/compare/v0.7.0...v0.8.0
