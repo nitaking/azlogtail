@@ -20,8 +20,10 @@ func TestDemoWalksFromSubscriptionToSavedJobLogs(t *testing.T) {
 	var failedJob demoJob
 	var failedRun demoRun
 	for _, j := range sub.jobs {
-		for _, run := range j.executions(time.Now().UTC()) {
-			if run.status == "Failed" && failedRun.name == "" {
+		// Only the newest j.listed executions keep their status in the execution
+		// list; older ones appear as "Saved logs".
+		for i, run := range j.executions(time.Now().UTC()) {
+			if i < j.listed && run.status == "Failed" && failedRun.name == "" {
 				failedJob, failedRun = j, run
 			}
 		}
