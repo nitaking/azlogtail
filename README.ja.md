@@ -101,22 +101,15 @@ malt upgrade azlogtail
 
 ### aqua
 
-`aqua.yaml` にこのリポジトリのレジストリを追加してからインストールします。
+`nitaking/azlogtail` は v4.602.0 以降の [standard レジストリ](https://github.com/aquaproj/aqua-registry) に登録されています。`aqua.yaml` に追加してからインストールします。
 
 ```yaml
 registries:
   - type: standard
-    ref: v4.155.1
-  - name: acatail
-    type: github_content
-    repo_owner: nitaking
-    repo_name: acatail
-    ref: v0.10.0
-    path: aqua/registry.yaml
+    ref: v4.603.0
 
 packages:
-  - name: nitaking/acatail/azlogtail@v0.10.0
-    registry: acatail
+  - name: nitaking/azlogtail@v0.10.0
 ```
 
 ```sh
@@ -124,7 +117,7 @@ aqua install
 aqua exec -- azlogtail --demo
 ```
 
-aqua のポリシー機能を使っている場合は、先にポリシーファイルで `acatail` レジストリを許可してください。
+aqua では `azlogtail` の短縮形 `atail` も入ります。
 
 ### その他の方法
 
@@ -139,12 +132,12 @@ macOS と Linux 向けのビルド済みバイナリは [GitHub Releases](https:
 | GitHub Releases のバイナリ | `acatail upgrade && acatail migrate` を実行します。`acatail` と同じディレクトリに `azlogtail` が追加されます。 |
 | Homebrew | `brew install nitaking/tap/azlogtail` を実行します。 |
 | Malt | tap を更新し、`malt install nitaking/tap/azlogtail` を実行します。 |
-| aqua | 上の例に合わせてレジストリの `ref` とパッケージ名を変更します。そのあと `aqua install` を実行します。 |
+| aqua | 上の例に合わせて、`aqua.yaml` のパッケージを standard レジストリの `nitaking/azlogtail` に置き換えます。そのあと `aqua install` を実行します。 |
 | Go | `go install github.com/nitaking/azlogtail/cmd/azlogtail@latest` を実行します。 |
 
 切り替え後は、`azlogtail --version` で確認できます。aqua で入れた場合は `aqua exec -- azlogtail --version` を使います。
 
-Go のモジュールパスは `github.com/nitaking/azlogtail` です。v0.10.0 までのリリースは `github.com/nitaking/acatail` を使います。aqua のパッケージ名は、互換性のため `nitaking/acatail` を引き続き使います。
+Go のモジュールパスは `github.com/nitaking/azlogtail` です。v0.10.0 までのリリースは `github.com/nitaking/acatail` を使います。
 
 ### キャッシュをクリアする
 
